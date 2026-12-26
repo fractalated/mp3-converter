@@ -159,8 +159,10 @@ async function next() {
   if (it.run !== run) return;
   it.msg = 'Converting'; draw(it);
   const voice = it.used.startsWith('voice');
-  const args = ['-map', '0:a:0', '-map_metadata', '0', '-vn', '-c:a', 'libmp3lame', '-b:a', (voice ? 64 : parseInt(it.used)) + 'k',
+  const args = ['-map', '0:a:0', '-map_metadata', '0', '-c:a', 'libmp3lame', '-b:a', (voice ? 64 : parseInt(it.used)) + 'k',
     ...(voice ? ['-ac', '1'] : []), ...(it.used.endsWith('+level') ? ['-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100'] : []), '-id3v2_version', '3'];
+  // Embedded pictures only: every video stream, minus the real video (capital V).
+  const cover = ['-map', '0:v?', '-map', '-0:V?', '-c:v', 'copy', '-metadata:s:v:0', 'comment=Cover (front)'];
   const w = it.worker = new Worker('worker.js');
   w.onerror = e => finish({ state: 'bad', msg: explain(String(e.message)) });
   w.onmessage = ({ data: d }) => {
@@ -170,7 +172,7 @@ async function next() {
     if (d.error) { console.warn(d.error, d.log); finish({ state: 'bad', msg: explain(d.error, d.log) }); }
     if (d.blob) { if (it.url) URL.revokeObjectURL(it.url); finish({ state: 'done', blob: d.blob, url: URL.createObjectURL(d.blob) }); }
   };
-  w.postMessage({ module, file: it.file, ext: (/\.[a-z0-9]{1,5}$/i.exec(it.file.name) || [''])[0], args });
+  w.postMessage({ module, file: it.file, ext: (/\.[a-z0-9]{1,5}$/i.exec(it.file.name) || [''])[0], args, cover });
 }
 
 function stop(it) {

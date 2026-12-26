@@ -1,6 +1,6 @@
 # MP3 converter
 
-A web page that converts M4A, voice memos, WAV, FLAC, OGG, WMA, AIFF and the sound from MP4, MOV, MKV, AVI and WebM video to MP3. Files are converted on the device and never uploaded.
+A web page that converts M4A, voice memos, WAV, FLAC, OGG, WMA, AIFF and the sound from MP4, MOV, MKV, AVI and WebM video to MP3. Files are converted on the device and never uploaded. Cover art embedded in the original is kept.
 
 ## Run it
 
